@@ -85,8 +85,8 @@ uv run mypy .
 |---|---|---|
 | `python-app-test.yml` | `push main`, `pull_request`, manual | Quality gates (ruff, mypy, pytest-cov, Trivy fs) en matriz Python 3.11/3.12/3.13 |
 | `empaqueta.yaml` | Manual | Quality gates → empaquetado con tox → artefacto `.tar.gz` |
-| `envia-a-docker.yaml` | Tag `v*.*.*`, manual | Publica imagen en Docker Hub; Trivy, firma Cosign y SBOM en todos los entornos; verificación de firma y attestation solo en `prod` (timeout 2 min) |
-| `envia-a-packages.yml` | Tag `v*.*.*`, manual | Publica imagen en GHCR; Trivy, firma Cosign y SBOM en todos los entornos; verificación de firma y attestation solo en `prod` (timeout 2 min) |
+| `envia-a-docker.yaml` | Solo manual (`workflow_dispatch`) | Publica imagen en Docker Hub; Trivy, firma Cosign y SBOM en todos los entornos; verificación de firma y attestation solo en `prod` (timeout 2 min) |
+| `envia-a-packages.yml` | Tag prerelease `v*.*.*-*` (p. ej. `v1.2.3-rc.1`), manual | Publica imagen en GHCR; Trivy, firma Cosign y SBOM en todos los entornos; verificación de firma y attestation solo en `prod` (timeout 2 min) |
 | `despliega-cloud-run.yaml` | Tag `v*.*.*`, manual | Despliega en Cloud Run vía OIDC; smoke test + rollback automático |
 
 ### Quality gates
@@ -153,7 +153,7 @@ la imagen antes de escanearla.
 
 ## Política de tags y releases
 
-Los workflows de publicación (`envia-a-docker`, `envia-a-packages`) se activan automáticamente al crear un git tag semver. El entorno destino se infiere del tag:
+El workflow `envia-a-packages.yml` se activa automáticamente solo con tags de *prerelease* (`v*.*.*-*`, p. ej. `v1.2.0-rc.1`). `envia-a-docker.yaml` no se dispara por tags: solo por `workflow_dispatch`. `despliega-cloud-run.yaml` se activa con tags `v*.*.*` y por `workflow_dispatch`. Cuando el disparador es un tag, el entorno destino se infiere así:
 
 | Patrón de tag | Entorno | Ejemplo |
 |---|---|---|
@@ -248,12 +248,15 @@ y los workflows de publicación cuando el tag contiene `-` (prerelease).
 Usado por los workflows de publicación cuando el tag es un release estable
 (sin `-`). Configura _Required reviewers_ aquí para el gate de aprobación.
 
-La infraestructura se gestiona con Terraform en `infra/terraform-py271/`.
-Los valores de las variables de GCP se obtienen directamente de los outputs de
-Terraform tras ejecutar `terraform apply`:
+La infraestructura se gestiona con Terraform en el repositorio
+[PythonistaMX/terraform-py271](https://github.com/PythonistaMX/terraform-py271),
+no en una carpeta `infra/` de este repo. Los valores de las variables de GCP
+se obtienen de los outputs de Terraform tras clonar ese repositorio y ejecutar
+`terraform apply`:
 
 ```bash
-terraform -chdir=infra/terraform-py271 output
+# en el clon de PythonistaMX/terraform-py271
+terraform output
 ```
 
 **Variables** (`Settings → Environments → prod → Variables`):
@@ -270,15 +273,16 @@ terraform -chdir=infra/terraform-py271 output
 > `DATABASE_URL` **no** se configura como variable de GitHub Actions. Terraform
 > la inyecta en Cloud Run directamente desde Secret Manager vía
 > `value_source.secret_key_ref`. Tras el primer `terraform apply`, pobla la
-> versión del secreto manualmente (ver `infra/terraform-py271/README.md`).
+> versión del secreto manualmente (ver el README de PythonistaMX/terraform-py271).
 
-Copia `infra/terraform-py271/terraform.tfvars.example` a `terraform.tfvars`
-y completa los valores antes de aplicar. La contraseña de base de datos se
-pasa como variable de entorno para no escribirla en disco:
+En PythonistaMX/terraform-py271, copia `terraform.tfvars.example` a
+`terraform.tfvars` y completa los valores antes de aplicar. La contraseña
+de base de datos se pasa como variable de entorno para no escribirla en disco:
 
 ```bash
-export TF_VAR_db_password="<valor-seguro>"
-terraform -chdir=infra/terraform-py271 apply
+export TF_VAR_db_password="FAKESECRET_s4t5u6v7w8x9y0z1a2b3"
+# en el clon de PythonistaMX/terraform-py271
+terraform apply
 ```
 
 **Secretos** (`Settings → Environments → prod → Secrets`):
@@ -347,7 +351,7 @@ cualquier PR que modifique:
 |---|---|
 | `.github/workflows/` | Evita que un atacante altere el pipeline via PR |
 | `pyproject.toml`, `requirements.txt`, `uv.lock` | Previene introducción de dependencias maliciosas |
-| `infra/` | Cambios en IaC afectan recursos de producción |
+| (IaC en `PythonistaMX/terraform-py271`, no en este repo) | Los CODEOWNERS de infraestructura deben declararse en ese repositorio |
 
 Para activarlo: `Settings → Branches → main → Require review from Code Owners`.
 
@@ -361,4 +365,3 @@ Environments sino que se fijan directamente en el YAML:
 | `APP_TESTING` | `"1"` | Activa el modo de prueba en Flask |
 | `APP_SEED_DATA` | `"1"` | Carga datos iniciales al arrancar |
 | `APP_ENV` | `test` / `prod` | Indica el entorno activo a la app |
-x

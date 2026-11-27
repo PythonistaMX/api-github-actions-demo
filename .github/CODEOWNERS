@@ -13,5 +13,6 @@
 /requirements.txt @josechval
 /uv.lock @josechval
 
-# Cambios en infraestructura como código afectan recursos de producción.
-/infra/ @josechval
+# La infraestructura como código no vive en este repositorio.
+# Está en https://github.com/PythonistaMX/terraform-py271; los CODEOWNERS
+# de IaC deben declararse allá, no con una ruta /infra/ aquí.
