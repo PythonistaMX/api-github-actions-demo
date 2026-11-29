@@ -23,7 +23,9 @@ def test_sustituir_alumno_cuenta_inexistente_devuelve_404(
     assert respuesta.status_code == 404
 
 
-def test_eliminar_alumno_cuenta_inexistente_devuelve_404(sesion_admin, cuenta_inexistente):
+def test_eliminar_alumno_cuenta_inexistente_devuelve_404(
+    sesion_admin, cuenta_inexistente
+):
     # Preparar / Ejecutar
     respuesta = sesion_admin.delete(f"/api/alumno/{cuenta_inexistente}")
 
@@ -70,7 +72,9 @@ def test_eliminar_alumno_despues_de_cerrar_sesion_devuelve_403(sesion_admin):
     ],
     ids=["carrera_ajena", "semestre_negativo", "promedio_mayor_a_10", "sin_nombre"],
 )
-def test_crear_alumno_campo_invalido_devuelve_422(cliente, alumno_valido, ajustes, id_caso):
+def test_crear_alumno_campo_invalido_devuelve_422(
+    cliente, alumno_valido, ajustes, id_caso
+):
     # Preparar
     cuerpo = dict(alumno_valido)
     if ajustes.get("_quitar") == "nombre":

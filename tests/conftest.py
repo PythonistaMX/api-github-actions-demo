@@ -69,7 +69,9 @@ def cliente(app, base_de_datos) -> FlaskClient:  # type: ignore[misc]
 @pytest.fixture
 def sesion_admin(cliente):
     """Cliente con una sesión iniciada como admin."""
-    respuesta = cliente.post("/auth/login", json={"username": "admin", "password": "admin"})
+    respuesta = cliente.post(
+        "/auth/login", json={"username": "admin", "password": "admin"}
+    )
     assert respuesta.status_code == 200
     return cliente
 
