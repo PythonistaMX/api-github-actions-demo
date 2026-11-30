@@ -4,9 +4,10 @@ Los secretos se inyectan con ``monkeypatch.setenv`` y valores de prueba,
 nunca reales. ``create_app()`` vuelve a leer ``settings.py`` con
 ``from_pyfile``, así que toma estas variables en cada prueba nueva.
 
-También se asignan con ``setdefault`` al importar este módulo, para que
-los módulos de prueba que aún crean la aplicación al importarse vean
-``APP_ENV=test`` y los secretos de prueba.
+También se asignan al importar este módulo cuando la variable no existe o
+está vacía (GitHub Actions exporta una cadena vacía si el secreto no está
+definido), para que los módulos de prueba que aún crean la aplicación al
+importarse vean ``APP_ENV=test`` y los secretos de prueba.
 """
 
 import os
@@ -26,7 +27,8 @@ SECRETOS_DE_PRUEBA = {
 }
 
 for _variable, _valor in SECRETOS_DE_PRUEBA.items():
-    os.environ.setdefault(_variable, _valor)
+    if not os.environ.get(_variable):
+        os.environ[_variable] = _valor
 
 
 @pytest.fixture
