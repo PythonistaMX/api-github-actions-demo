@@ -23,13 +23,12 @@ jobs:
       APP_SECURITY_PASSWORD_SALT: ${{ secrets['APP_SECURITY_PASSWORD_SALT'] }}
 
     steps:
-    - uses: actions/checkout@v7
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
 
     - name: Instalar uv
-      uses: astral-sh/setup-uv@v7
+      uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d  # v10.4.0
       with:
-        python-version: "3.11"
-
+        python-version: "3.15"
     - name: Instalar dependencias desde lockfile
       # --frozen garantiza reproducibilidad y verificación de hashes SHA-256.
       run: uv sync --frozen --extra dev
@@ -60,28 +59,27 @@ jobs:
       APP_SECURITY_PASSWORD_SALT: ${{ secrets['APP_SECURITY_PASSWORD_SALT'] }}
 
     steps:
-    - uses: actions/checkout@v7
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
 
     - name: Instalar uv
-      uses: astral-sh/setup-uv@v7
+      uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d  # v10.4.0
       with:
-        python-version: "3.11"
-
+        python-version: "3.15"
     - name: Instalar dependencias desde lockfile
       run: uv sync --frozen --extra dev
 
     - name: Empaquetar con tox
-      # tox ejecuta la matriz completa de entornos (py311, py312, py313) definida en tox.ini.
+      # tox ejecuta la matriz completa de entornos (py313, py314, py315) definida en tox.ini.
       run: uv run tox
 
     - name: Mover paquete al directorio de salida
       run: |
-        mkdir $GITHUB_WORKSPACE/paquete
-        cp $GITHUB_WORKSPACE/.tox/.pkg/dist/*.tar.gz $GITHUB_WORKSPACE/paquete/
-        ls $GITHUB_WORKSPACE/paquete/
+        mkdir "$GITHUB_WORKSPACE/paquete"
+        cp "$GITHUB_WORKSPACE"/.tox/.pkg/dist/*.tar.gz "$GITHUB_WORKSPACE/paquete/"
+        ls "$GITHUB_WORKSPACE/paquete/"
 
     - name: Subir paquete como artefacto del workflow
-      uses: actions/upload-artifact@v7
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
       with:
         name: assets-for-download
         path: paquete
