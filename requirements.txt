@@ -3,8 +3,8 @@ email-validator==2.4.0
 bcrypt==5.0.0
 pytest==9.2.0
 pytest-cov==7.1.0
-tox==4.67.17
-coverage==7.17.5
+tox==4.67.21
+coverage==7.18.0
 Flask-SQLAlchemy==3.1.1
 gunicorn==27.0.1
 ruff==0.17.6
