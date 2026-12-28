@@ -1,0 +1,14 @@
+# Hallazgos históricos ya identificados en la revisión del 26-nov-2026.
+# Son credenciales de 2022 que siguen en el historial aunque ya no están en los
+# archivos actuales. Ignorarlas aquí solo evita que el escaneo del historial
+# completo falle por hallazgos conocidos; NO las invalida.
+# Pendiente: rotar o revocar esas credenciales si alguna vez se usaron en un
+# entorno real. Cuando estén rotadas, estas entradas pueden quedarse como
+# registro de hallazgos históricos ya atendidos.
+# Cualquier hallazgo nuevo, aunque sea en estos archivos, tiene otra huella y
+# sigue haciendo fallar el escaneo.
+
+# app.yaml, línea 21, commit 9066ad1 (5-feb-2022): contraseña de Cloud SQL en una línea comentada.
+9066ad18be7be9d2bf2d42469a723a02bce065ff:app.yaml:generic-api-key:21
+# apiflask/settings.py, línea 6, commit 2ac4a2f (25-ene-2022): SECRET_KEY literal en código.
+2ac4a2f382c763ff5ec283440062e9ff24b80748:apiflask/settings.py:generic-api-key:6

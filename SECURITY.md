@@ -31,6 +31,11 @@
 - Rama `main` protegida: PRs obligatorios, aprobación requerida, checks de CI como prerequisito.
 - `CODEOWNERS` sobre `.github/workflows/`, `pyproject.toml`, `requirements*.txt` y `uv.lock`.
 
+### Detección de secretos
+
+- `gitleaks` en dos capas: hook de `pre-commit` en local y workflow `gitleaks.yml` en CI, con acciones fijadas por SHA y permisos de solo lectura.
+- `.gitleaks.toml` hereda las reglas por defecto; `.gitleaksignore` solo descarta dos hallazgos históricos de 2022 ya identificados, pendientes de rotación si se usaron en un entorno real.
+
 ### Quality gates
 
 Todos los workflows de CI ejecutan esta cadena antes de cualquier build o deploy:

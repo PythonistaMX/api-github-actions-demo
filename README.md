@@ -88,6 +88,7 @@ uv run mypy .
 | `envia-a-docker.yaml` | Solo manual (`workflow_dispatch`) | Publica imagen en Docker Hub; Trivy, firma Cosign y SBOM en todos los entornos; verificación de firma y attestation solo en `prod` (timeout 2 min) |
 | `envia-a-packages.yml` | Tag prerelease `v*.*.*-*` (p. ej. `v1.2.3-rc.1`), manual | Publica imagen en GHCR; Trivy, firma Cosign y SBOM en todos los entornos; verificación de firma y attestation solo en `prod` (timeout 2 min) |
 | `despliega-cloud-run.yaml` | Tag `v*.*.*`, manual | Despliega en Cloud Run vía OIDC; smoke test + rollback automático |
+| `gitleaks.yml` | `push main`, `pull_request`, manual | Busca secretos con gitleaks en los commits que llegan; acciones fijadas por SHA |
 
 ### Quality gates
 
@@ -110,6 +111,47 @@ trivy fs (SARIF → GitHub Security)   # vulnerabilidades en dependencias
 
 Los resultados de pytest (JUnit XML) y la cobertura (XML) se suben como
 artefactos del workflow aunque el pipeline falle, para facilitar el diagnóstico.
+
+## Detección de secretos con gitleaks
+
+El repositorio busca credenciales confirmadas por accidente en dos capas.
+
+**Capa local (`pre-commit`).** `.pre-commit-config.yaml` usa el hook oficial
+de `gitleaks` (versión `v8.30.1`). Revisa los cambios preparados antes de
+crear el commit y lo cancela si encuentra un secreto.
+
+```bash
+uvx pre-commit install          # activa el hook en este clon
+uvx pre-commit run --all-files  # ejecuta el hook manualmente
+gitleaks git . --redact         # revisa todo el historial
+gitleaks dir . --redact         # revisa solo los archivos actuales
+```
+
+**Capa de CI (`gitleaks.yml`).** El workflow se ejecuta en `push` a `main`,
+en `pull_request` y de forma manual. Usa `actions/checkout` y
+`gitleaks/gitleaks-action` fijadas por SHA de commit, `permissions: contents: read`
+y `fetch-depth: 0` para descargar el historial completo.
+
+| Archivo | Función |
+|---|---|
+| `.gitleaks.toml` | Configuración: hereda las reglas por defecto (`useDefault = true`), sin allowlist |
+| `.gitleaksignore` | Descarta por huella dos hallazgos históricos de 2022, ya identificados |
+| `.pre-commit-config.yaml` | Hook local de `gitleaks` |
+| `.github/workflows/gitleaks.yml` | Escaneo en CI |
+
+> **Requisito de la acción.** `gitleaks/gitleaks-action` pide una clave de
+> licencia gratuita cuando el repositorio pertenece a una organización. Debe
+> guardarse como secreto `GITLEAKS_LICENSE` en el repositorio o en la
+> organización; sin ella, el job falla. La herramienta de línea de comandos
+> `gitleaks` no necesita esa clave.
+
+> **Hallazgos históricos.** El historial conserva dos credenciales de 2022 que
+> ya no están en los archivos actuales. Están listadas por huella en
+> `.gitleaksignore` para que el escaneo del historial completo no falle por
+> hallazgos conocidos. Ignorarlas no las invalida: si alguna se usó en un
+> entorno real, hay que rotarla o revocarla. Ante un hallazgo nuevo, primero se
+> rota o revoca la credencial; borrar la línea en un commit posterior no basta,
+> porque el valor sigue en el historial.
 
 ## Imagen Docker
 

@@ -1,0 +1,11 @@
+# Hooks locales. Instalación:
+#   uvx pre-commit install
+# Ejecución manual sobre todo el repositorio:
+#   uvx pre-commit run --all-files
+repos:
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.30.1
+    hooks:
+      # Revisa los cambios preparados (staged) antes de crear el commit.
+      # Equivale a: gitleaks git --pre-commit --staged --redact
+      - id: gitleaks

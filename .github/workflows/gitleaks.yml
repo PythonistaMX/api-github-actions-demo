@@ -1,0 +1,38 @@
+# Busca secretos en los commits que llegan en cada push y pull request.
+# Capa de CI; la capa local es el hook de gitleaks en .pre-commit-config.yaml.
+name: Busca secretos con gitleaks
+
+on:
+  pull_request:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  # Mínimo necesario para checkout y lectura del repositorio.
+  contents: read
+
+jobs:
+  gitleaks:
+    name: gitleaks
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout con todo el historial
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          # Historial completo: por omisión checkout solo trae el último commit.
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Escanear con gitleaks
+        # Repositorios de una organización requieren la clave gratuita
+        # GITLEAKS_LICENSE guardada como secreto (ver README).
+        uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e  # v3.0.0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITLEAKS_LICENSE: ${{ secrets.GITLEAKS_LICENSE }}
+          # La acción busca gitleaks.toml (sin punto) por omisión.
+          GITLEAKS_CONFIG: .gitleaks.toml
+          # Sin comentarios automáticos en el PR: requerirían permiso de escritura.
+          GITLEAKS_ENABLE_COMMENTS: "false"

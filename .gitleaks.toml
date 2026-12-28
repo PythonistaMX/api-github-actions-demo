@@ -1,0 +1,14 @@
+# Configuración de gitleaks para api-github-actions-demo.
+# Se usa en local (pre-commit y línea de comandos) y en CI
+# (.github/workflows/gitleaks.yml, mediante GITLEAKS_CONFIG).
+
+title = "api-github-actions-demo"
+
+[extend]
+# Conserva todas las reglas por defecto de gitleaks y agrega solo lo de abajo.
+useDefault = true
+
+# Sin allowlist: los valores de prueba de tests/conftest.py y los marcadores de
+# posición de .env.example no coinciden con ninguna regla por defecto.
+# Los dos hallazgos históricos de 2022 se gestionan por huella en
+# .gitleaksignore, no con una exclusión amplia.
